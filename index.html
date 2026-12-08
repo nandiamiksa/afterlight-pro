@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFTERLIGHT PRO — Social Studio, Oracle, Books & Universe</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+
+        body {
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 180px;
+            transition: background 0.7s ease;
+        }
+
+        body.theme-midnight { background: radial-gradient(circle at top, #1e1548 0%, #090D20 60%, #040610 100%); }
+        body.theme-ocean { background: radial-gradient(circle at top, #0f3460 0%, #06142e 60%, #020814 100%); }
+        body.theme-dawn { background: radial-gradient(circle at top, #4a1942 0%, #1d1135 55%, #090514 100%); }
+        body.theme-aurora { background: radial-gradient(circle at top, #0d4b3e 0%, #091e2c 60%, #030a10 100%); }
+        body.theme-bloodmoon { background: radial-gradient(circle at top, #4c0519 0%, #1c050d 60%, #080104 100%); }
+        body.theme-zodiac { background: radial-gradient(circle at top, #3b0764 0%, #17092b 58%, #070312 100%); }
+
+        .stars {
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(white 1px, transparent 1px), radial-gradient(rgba(192, 132, 252, 0.7) 1.5px, transparent 1.5px);
+            background-size: 65px 65px, 95px 95px;
+            background-position: 0 0, 30px 30px;
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .moon {
+            position: fixed;
+            top: 86px;
+            right: 5%;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            box-shadow: -15px 10px 0 0 #d8b4fe, -18px 12px 25px rgba(192, 132, 252, 0.55);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .moon-full { background: radial-gradient(circle, #fffbeb, #fde68a); box-shadow: 0 0 36px rgba(253, 230, 138, 0.7); }
+        .moon-eclipse { background: #1c050d; box-shadow: 0 0 25px #f43f5e, inset -6px 4px 12px rgba(244, 63, 94, 0.6); }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 28px;
+            background: rgba(8, 12, 28, 0.92);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .logo { font-size: 1.25rem; font-weight: 800; letter-spacing: 1.5px; cursor: pointer; color: #f3e8ff; }
+        .nav-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .nav-links button {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            padding: 8px 13px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .nav-links button:hover, .nav-links button.active {
+            color: #fff;
+            background: rgba(168, 85, 247, 0.32);
+            border-color: #c084fc;
+        }
+        .mini-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid #d8b4fe; }
+
+        .page-section {
+            display: none;
+            max-width: 1220px;
+            margin: 28px auto;
+            padding: 0 22px;
+            position: relative;
+            z-index: 10;
+            animation: fadeIn 0.28s ease;
+        }
+        .page-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .panel {
+            background: rgba(13, 18, 40, 0.9);
+            border: 1px solid rgba(192, 132, 252, 0.28);
+            border-radius: 24px;
+            padding: 28px;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+        }
+        .panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+        .panel h2 { font-size: 1.95rem; color: #f5d0fe; margin-bottom: 6px; }
+        .sub { color: #94a3b8; font-size: 0.98rem; line-height: 1.55; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+
+        .card-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(192, 132, 252, 0.2);
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        label { display: block; font-size: 0.9rem; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+        input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="url"], textarea, select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(6, 9, 22, 0.72);
+            color: #fff;
+            font-size: 0.96rem;
+            margin-bottom: 14px;
+        }
+        textarea { min-height: 115px; resize: vertical; line-height: 1.55; }
+        select option { background: #090d20; color: #fff; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: #fff;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f3e8ff;
+            border: 1px solid rgba(192, 132, 252, 0.35);
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-ghost:hover { background: rgba(168, 85, 247, 0.25); }
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.84rem;
+            cursor: pointer;
+        }
+
+        .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .chip {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #cbd5e1;
+            padding: 7px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .chip.active, .chip:hover { background: rgba(168, 85, 247, 0.35); border-color: #e879f9; color: #fff; }
+
+        /* ORACLE / TAROT / ZODIAC */
+        .oracle-banner {
+            background: linear-gradient(135deg, rgba(88, 28, 135, 0.45), rgba(30, 27, 75, 0.65));
+            border: 1px solid rgba(232, 121, 249, 0.45);
+            border-radius: 22px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+        .oracle-card-deck {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .oracle-tarot-card {
+            min-height: 235px;
+            background: linear-gradient(160deg, #2e1065 0%, #130726 65%, #3b0764 100%);
+            border: 2px solid rgba(240, 171, 252, 0.55);
+            border-radius: 20px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+        }
+        .oracle-tarot-card:hover { transform: translateY(-6px) scale(1.02); border-color: #f5d0fe; box-shadow: 0 0 28px rgba(217, 70, 239, 0.45); }
+        .oracle-tarot-card.revealed {
+            background: linear-gradient(160deg, rgba(168, 85, 247, 0.28), rgba(15, 23, 42, 0.94));
+            border-color: #fde047;
+        }
+
+        /* JAR - ТОМРУУЛСАН ОДТОЙ САВ */
+        .big-jar-stage {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid rgba(192, 132, 252, 0.25);
+            margin-bottom: 20px;
+        }
+        .giant-jar {
+            width: 190px;
+            height: 240px;
+            border: 4px solid rgba(255, 255, 255, 0.42);
+            border-radius: 26px 26px 42px 42px;
+            position: relative;
+            background: radial-gradient(circle at 50% 70%, rgba(250, 204, 21, 0.14), rgba(168, 85, 247, 0.1));
+            box-shadow: inset 0 0 32px rgba(255, 255, 255, 0.14), 0 0 28px rgba(168, 85, 247, 0.25);
+            overflow: hidden;
+        }
+        .giant-jar-lid {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 142px;
+            height: 18px;
+            background: linear-gradient(90deg, #a855f7, #ec4899);
+            border-radius: 0 0 10px 10px;
+            z-index: 5;
+        }
+        .big-jar-star {
+            position: absolute;
+            font-size: 1.65rem;
+            filter: drop-shadow(0 0 10px #facc15);
+            animation: bigStarFloat 3s ease-in-out infinite alternate;
+        }
+        @keyframes bigStarFloat { from { transform: translateY(0) scale(1); } to { transform: translateY(-7px) scale(1.12); } }
+
+        /* PHOTO BOOK (НОМ ШИГ, ОЛОН ХУУДАСТАЙ, ТҮГЖИГДДЭГ) */
+        .book-shelf {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .photo-book-card {
+            background: linear-gradient(135deg, rgba(88, 28, 135, 0.34), rgba(15, 23, 42, 0.92));
+            border: 1px solid rgba(216, 180, 254, 0.38);
+            border-left: 10px solid #c084fc;
+            border-radius: 8px 20px 20px 8px;
+            padding: 20px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+        }
+        .book-page-viewer {
+            background: rgba(8, 12, 28, 0.92);
+            border: 1px solid rgba(232, 121, 249, 0.45);
+            border-radius: 20px;
+            padding: 24px;
+            margin-top: 22px;
+        }
+        .book-page-img {
+            width: 100%;
+            max-height: 380px;
+            object-fit: contain;
+            border-radius: 14px;
+            background: #050814;
+            margin: 12px 0;
+        }
+
+        /* LETTERS - ТОМ ЖИНХЭНЭ ДУГТУЙ */
+        .envelope-stage {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+        .real-envelope {
+            background: linear-gradient(180deg, #fdf4ff 0%, #f5d0fe 100%);
+            color: #1e1b4b;
+            border-radius: 18px;
+            padding: 24px;
+            position: relative;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+            border: 2px solid #e879f9;
+        }
+        .real-envelope::before {
+            content: "✉️";
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            font-size: 2rem;
+        }
+        .stamp-badge {
+            display: inline-block;
+            background: #581c87;
+            color: #fae8ff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        /* CANDLES - ТОМ ЛАА & ҮЛЭЭХ ЭФФЕКТ */
+        .candle-stage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+        .big-candle-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(192, 132, 252, 0.26);
+            border-radius: 20px;
+            padding: 22px;
+            text-align: center;
+        }
+        .big-flame {
+            width: 22px;
+            height: 38px;
+            background: radial-gradient(circle, #fef08a 20%, #f59e0b 75%, #ea580c 100%);
+            border-radius: 50% 50% 25% 25%;
+            margin: 0 auto 8px;
+            box-shadow: 0 0 24px #f59e0b, 0 0 42px #fde047;
+            animation: bigFlicker 1.2s infinite alternate;
+        }
+        .big-flame.blown-out {
+            opacity: 0.14;
+            box-shadow: none;
+            animation: none;
+            transform: scale(0.7);
+        }
+        @keyframes bigFlicker { from { transform: scale(1) rotate(-2deg); } to { transform: scale(1.12) rotate(3deg); } }
+        .big-candle-stick {
+            width: 34px;
+            height: 68px;
+            background: linear-gradient(90deg, #f8fafc, #cbd5e1);
+            margin: 0 auto 12px;
+            border-radius: 8px;
+        }
+
+        /* UNIVERSE - ГАРАГ БҮР ДЭЭР ОЧИХ */
+        .planet-explorer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin: 18px 0;
+        }
+        .planet-node {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(192, 132, 252, 0.28);
+            border-radius: 18px;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        .planet-node:hover, .planet-node.active-planet {
+            background: rgba(168, 85, 247, 0.25);
+            border-color: #f0abfc;
+            transform: translateY(-4px);
+        }
+        .planet-orb { font-size: 2.6rem; margin-bottom: 8px; display: block; }
+
+        /* SOCIAL FEED */
+        .post-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(192, 132, 252, 0.24);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .post-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .tag-pill {
+            background: rgba(168, 85, 247, 0.28);
+            color: #f5d0fe;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .list-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+        .row-item {
+            background: rgba(255, 255, 255, 0.04);
+            border-left: 3px solid #c084fc;
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+    </style>
+</head>
+<body class="theme-midnight">
+    <div class="stars" id="stars-layer"></div>
+    <div class="moon" id="moon-layer"></div>
+
+    <header class="navbar">
+        <div class="logo" onclick="showSection('social')">✦ AFTERLIGHT PRO</div>
+        <nav class="nav-links">
+            <button onclick="showSection('social')" id="btn-social" class="active">🌐 Social Feed</button>
+            <button onclick="showSection('oracle')" id="btn-oracle">🔮 Zodiac & Tarot</button>
+            <button onclick="showSection('mbti')" id="btn-mbti">🧠 MBTI & Q&A</button>
+            <button onclick="showSection('books')" id="btn-books">📖 Photo Books</button>
+            <button onclick="showSection('jar')" id="btn-jar">🫙 Big Jar</button>
+            <button onclick="showSection('letters')" id="btn-letters">✉️ Envelopes</button>
+            <button onclick="showSection('mood')" id="btn-mood">🎧 Mood & Spotify</button>
+            <button onclick="showSection('candles')" id="btn-candles">🕯️ Candles</button>
+            <button onclick="showSection('universe')" id="btn-universe">🪐 Universe</button>
+            <button onclick="showSection('whisper')" id="btn-whisper">💬 Whispers</button>
+            <button onclick="showSection('world')" id="btn-world">🌍 World</button>
+            <button onclick="showSection('profile')" id="btn-profile">
+                <img id="nav-ava" src="" class="mini-avatar" style="display:none;">
+                <span id="nav-user-label">👤 Profile</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- 1. SOCIAL FEED + ХҮН БҮРИЙН ПРОФАЙЛ + REPOST + LIKE ХЯЗГААР -->
+    <section id="social" class="page-section active">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>🌐 Social Feed & Community Hub</h2>
+                    <p class="sub">Бүх хэсгийн пост, ном, лаа, гараг, хүсэл нэг дор холбогдоно. Нэг постод өгөх <strong>Like</strong> тоо хязгаартай тул илүү үнэ цэнтэй.</p>
+                </div>
+                <div class="card-box" style="padding:12px 16px;">
+                    <label style="margin-bottom:4px;">Нэг постод дээд тал нь өгөх Like:</label>
+                    <select id="like-cap-select" onchange="updateLikeCap(this.value)" style="margin-bottom:0;">
+                        <option value="1">1 Like (Strict)</option>
+                        <option value="3" selected>3 Like (Limit 3)</option>
+                        <option value="5">5 Like (Limit 5)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card-box">
+                    <h3>✍️ Шинэ Post үүсгэх</h3>
+                    <label>Ангилал / Холбоос:</label>
+                    <select id="post-category">
+                        <option value="💭 Бодол">💭 Бодол</option>
+                        <option value="📖 Ном">📖 Ном</option>
+                        <option value="🔮 Tarot & Zodiac">🔮 Tarot & Zodiac</option>
+                        <option value="🪐 Гараг">🪐 Гараг</option>
+                        <option value="🕯️ Лаа">🕯️ Лаа</option>
+                        <option value="🎵 Хөгжим">🎵 Хөгжим</option>
+                    </select>
+                    <label>Постын агуулга:</label>
+                    <textarea id="post-content" placeholder="Өнөөдрийн бодол, мөрөөдөл эсвэл нээлтийн тухай бичээрэй..."></textarea>
+                    <button class="btn-primary" onclick="createSocialPost()">Post нийтлэх</button>
+                </div>
+
+                <div class="card-box">
+                    <h3>👥 Хэрэглэгчдийн Хаяг (Profiles)</h3>
+                    <p class="sub" style="margin-bottom:12px;">Хэрэглэгч дээр дарж түүний хаяг болон хуваалцсан номуудыг харна.</p>
+                    <div id="profiles-directory" class="list-stack"></div>
+                </div>
+            </div>
+
+            <div class="chip-row" style="margin-top:22px;">
+                <button class="chip active" onclick="filterPosts('ALL', this)">Бүгд</button>
+                <button class="chip" onclick="filterPosts('📖 Ном', this)">📖 Ном</button>
+                <button class="chip" onclick="filterPosts('🔮 Tarot & Zodiac', this)">🔮 Tarot & Zodiac</button>
+                <button class="chip" onclick="filterPosts('🪐 Гараг', this)">🪐 Гараг</button>
+                <button class="chip" onclick="filterPosts('🕯️ Лаа', this)">🕯️ Лаа</button>
+                <button class="chip" onclick="filterPosts('🎵 Хөгжим', this)">🎵 Хөгжим</button>
+            </div>
+
+            <div id="social-feed-list"></div>
+        </div>
+    </section>
+
+    <!-- 2. ZODIAC & TAROT (ШУЛАМ ЗӨГНӨЖ БУЙ МЭТ ТОМ КАРТУУД & ДЭЛГЭРЭНГҮЙ МЭДЭЭЛЭЛ) -->
+    <section id="oracle" class="page-section">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>🔮 Witch Oracle, Tarot & 12 Zodiac</h2>
+                    <p class="sub">Шулам зөгнөж буй мэт том хөзрүүдээс сугалж, дэлгэрэнгүй зурхай ба зөгнөлийг Social Feed-д хуваалцаарай.</p>
+                </div>
+                <div class="chip-row" style="margin-bottom:0;">
+                    <button class="btn-primary" onclick="drawOracleCards(1)">1 Том Карт Сугалах</button>
+                    <button class="btn-ghost" onclick="drawOracleCards(3)">3 Картын Зөгнөл</button>
+                    <button class="btn-ghost" onclick="shareOracleToFeed()">🌐 Feed-д хуваалцах</button>
+                </div>
+            </div>
+
+            <div class="oracle-banner">
+                <h3 id="oracle-prophecy-title">🕯️ Шулам / Oracle Зөгнөл</h3>
+                <p id="oracle-prophecy-text" class="sub" style="color:#f5d0fe; margin-top:8px;">
+                    Сарны гэрэл дор хөзөр сонгоорой. Өнгөрсөн, одоо, ирээдүйн нууц зөвлөгөө энд илэрнэ.
+                </p>
+                <div class="oracle-card-deck" id="oracle-deck-container"></div>
+            </div>
+
+            <h3>♈ 12 Ордын Дэлгэрэнгүй Зурхай</h3>
+            <div class="grid-2" style="margin-top:14px;">
+                <div class="card-box">
+                    <label>Орд сонгох:</label>
+                    <select id="zodiac-selector" onchange="renderSelectedZodiac()"></select>
+                    <div id="zodiac-detail-box"></div>
+                </div>
+                <div class="card-box">
+                    <h3>✨ Бүх Ордны Товч Хүснэгт</h3>
+                    <div id="zodiac-all-list" class="list-stack" style="max-height:340px; overflow-y:auto;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. MBTI & ОЛОН АСУУЛТ ХАРИУЛТ (БҮХ 16 MBTI ГАРЧ ИРНЭ) -->
+    <section id="mbti" class="page-section">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>🧠 MBTI Lab & Multi-Topic Q&A</h2>
+                    <p class="sub">Олон сэдэвтэй асуулт хариулт бөглөж, өөрийн MBTI болон <strong>бүх 16 MBTI хэв шинжийг</strong> харьцуулж үзээрэй.</p>
+                </div>
+                <button class="btn-primary" onclick="evaluateMbtiAndAnswers()">MBTI Тодорхойлох & Хадгалах</button>
+            </div>
+
+            <div class="grid-2">
+                <div class="card-box">
+                    <h3>📝 Сэдэвт Асуулт Хариулт</h3>
+                    <label>Сэдэв сонгох:</label>
+                    <select id="qa-topic">
+                        <option value="Амьдрал & Зорилго">🌱 Амьдрал & Зорилго</option>
+                        <option value="Хайр & Харилцаа">💜 Хайр & Харилцаа</option>
+                        <option value="Бүтээлч ертөнц">🎨 Бүтээлч ертөнц</option>
+                        <option value="Шөнийн эргэцүүлэл">🌙 Шөнийн эргэцүүлэл</option>
+                    </select>
+                    <label>Асуулт 1: Яг одоо таны дотор юу хамгийн хүчтэй өрнөж байна вэ?</label>
+                    <textarea id="qa-ans-1" placeholder="Дэлгэрэнгүй хариултаа бичээрэй..."></textarea>
+                    <label>Асуулт 2: Танд хамгийн их урам зориг өгдөг зүйл юу вэ?</label>
+                    <textarea id="qa-ans-2" placeholder="Хариултаа бичээрэй..."></textarea>
+                </div>
+
+                <div class="card-box">
+                    <h3>⚡ MBTI 8 Асуулт</h3>
+                    <div id="mbti-questions-box"></div>
+                </div>
+            </div>
+
+            <div id="mbti-active-result" class="card-box" style="margin-top:20px; border-color:#e879f9;">
+                <h3>🔮 Таны MBTI Дүн</h3>
+                <p id="mbti-result-summary" class="sub" style="margin-top:6px;">Тест өгснөөр таны MBTI болон бүх 16 хэв шинж доор гарч ирнэ.</p>
+            </div>
+
+            <h3 style="margin-top:24px;">📚 Бүх 16 MBTI Хэв Шинж (Complete 16 Types)</h3>
+            <div class="grid-4" id="all-16-mbti-grid" style="margin-top:12px;"></div>
+        </div>
+    </section>
+
+    <!-- 4. PHOTO BOOKS (НОМ ШИГ, НЭРТЭЙ, ОЛОН ХУУДАСТАЙ, ТҮГЖИГДДЭГ, БУСАД ХҮН ХАРНА) -->
+    <section id="books" class="page-section">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>📖 Photo Books — Ном Шинэчлэл</h2>
+                    <p class="sub">Зургуудыг <strong>олон хуудастай ном</strong> болгож нэрлэнэ. Түгжээтэй номыг кодоор нээнэ, мөн бусад хэрэглэгчийн номыг уншиж болно.</p>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card-box">
+                    <h3>📘 1. Шинэ Ном Бүтээх</h3>
+                    <label>Номын нэр:</label>
+                    <input type="text" id="book-title-input" placeholder="Жишээ нь: Midnight Memories Vol.1">
+                    <label>Зохиогч / Хаяг:</label>
+                    <input type="text" id="book-author-input" placeholder="Автоматаар таны нэрээр орно">
+                    <label>Номын түгжээ (Нууц үг — хоосон бол нээлттэй):</label>
+                    <input type="text" id="book-lock-input" placeholder="Жишээ нь: 1234 (хоосон орхивол түгжээгүй)">
+                    <button class="btn-primary" onclick="createPhotoBook()">Ном үүсгэх + Feed-д оруулах</button>
+                </div>
+
+                <div class="card-box">
+                    <h3>📄 2. Номонд Шинэ Хуудас Нэмэх</h3>
+                    <label>Аль номонд нэмэх вэ?</label>
+                    <select id="book-target-select"></select>
+                    <label>Хуудасны зураг:</label>
+                    <input type="file" id="book-page-file" accept="image/*">
+                    <label>Хуудасны тэмдэглэл / текст:</label>
+                    <textarea id="book-page-note" placeholder="Энэ хуудасны түүхийг бичээрэй..."></textarea>
+                    <button class="btn-ghost" onclick="addPageToBook()">Хуудас нэмэх</button>
+                </div>
+            </div>
+
+            <div class="book-shelf" id="books-shelf-list"></div>
+            <div id="book-reader-panel"></div>
+        </div>
+    </section>
+
+    <!-- 5. BIG JAR - САВАН ДОТОРХ ОД ТОМРУУЛАХ -->
+    <section id="jar" class="page-section">
+        <div class="panel">
+            <h2>🫙 Giant Gratitude Jar — Том Одтой Сав</h2>
+            <p class="sub">Талархсан зүйлээ хийхэд саван доторх одод томорч гэрэлтэнэ.</p>
+
+            <div class="big-jar-stage">
+                <div class="giant-jar" id="giant-jar-box">
+                    <div class="giant-jar-lid"></div>
+                </div>
+                <div style="flex:1; min-width:260px;">
+                    <label>Оддын хэмжээг томруулах / жижигрүүлэх:</label>
+                    <input type="range" id="jar-star-size" min="20" max="54" value="32" oninput="renderGiantJar()">
+                    <label style="margin-top:8px;">Шинэ талархлын од:</label>
+                    <input type="text" id="jar-wish-text" placeholder="Би өнөөдөр ... зүйлд талархаж байна">
+                    <button class="btn-primary" onclick="addGiantJarStar()">Саванд том од хийх ⭐</button>
+                    <p id="jar-stats-line" class="sub" style="margin-top:10px;"></p>
+                </div>
+            </div>
+
+            <div id="jar-entries-list" class="list-stack"></div>
+        </div>
+    </section>
+
+    <!-- 6. LETTERS - ТОМ ЖИНХЭНЭ ДУГТУЙ -->
+    <section id="letters" class="page-section">
+        <div class="panel">
+            <h2>✉️ Real Envelopes — Том Жинхэнэ Дугтуй</h2>
+            <p class="sub">Захидал бичихэд дугтуй дотор хадгалагдаж, том жинхэнэ дугтуй хэлбэрээр харагдана.</p>
+
+            <div class="card-box">
+                <div class="grid-2">
+                    <div>
+                        <label>Хэнд (To):</label>
+                        <input type="text" id="env-to" placeholder="Хүлээн авагчийн нэр эсвэл имэйл">
+                    </div>
+                    <div>
+                        <label>Дугтуйны тамга / өнгө:</label>
+                        <select id="env-stamp">
+                            <option value="💜 Midnight Seal">💜 Midnight Seal</option>
+                            <option value="🌹 Crimson Wax">🌹 Crimson Wax</option>
+                            <option value="✨ Starlight Stamp">✨ Starlight Stamp</option>
+                        </select>
+                    </div>
+                </div>
+                <label>Захидлын текст:</label>
+                <textarea id="env-body" placeholder="Дугтуйд хийх захидлаа бичээрэй..."></textarea>
+                <button class="btn-primary" onclick="createEnvelopeLetter()">Дугтуйнд хийж хадгалах ✉️📨</button>
+            </div>
+
+            <div class="envelope-stage" id="envelopes-display"></div>
+        </div>
+    </section>
+
+    <!-- 7. MOOD + ARTISTS + K-POP + SPOTIFY -->
+    <section id="mood" class="page-section">
+        <div class="panel">
+            <h2>🎧 Mood Studio, Artists, K-Pop & Spotify</h2>
+            <p class="sub">The Weeknd, Cigarettes After Sex, Billie Eilish, Lil Peep, Juice WRLD, K-Pop хамтлагууд болон Spotify-тай холбох хэсэг.</p>
+
+            <div class="grid-2">
+                <div class="card-box">
+                    <h3>🎤 Artist & K-Pop Сонголт</h3>
+                    <div class="chip-row" id="artist-chips"></div>
+                    <label>Өөрөө шинэ Artist / Дуу нэмэх:</label>
+                    <input type="text" id="custom-artist-input" placeholder="Жишээ нь: NewJeans - Supernatural эсвэл Keshi">
+                    <button class="btn-ghost" onclick="addCustomArtist()">Artist нэмэх</button>
+                </div>
+
+                <div class="card-box">
+                    <h3>💚 Spotify Холбох</h3>
+                    <label>Spotify Track / Playlist / Album линк эсвэл нэр:</label>
+                    <input type="url" id="spotify-url-input" placeholder="https://open.spotify.com/track/... эсвэл playlist">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="btn-primary" onclick="connectSpotify()">Spotify холбох & хадгалах</button>
+                        <button class="btn-ghost" onclick="shareMusicToFeed()">🌐 Feed-д хуваалцах</button>
+                    </div>
+                    <div id="spotify-embed-box" style="margin-top:14px;"></div>
+                </div>
+            </div>
+
+            <div id="mood-log-list" class="list-stack" style="margin-top:20px;"></div>
+        </div>
+    </section>
+
+    <!-- 8. CANDLES - ЛАА ТОМРУУЛАХ & ҮЛЭЭХ -->
+    <section id="candles" class="page-section">
+        <div class="panel">
+            <h2>🕯️ Candle Sanctuary — Лаа Асаах & Үлээх</h2>
+            <p class="sub">Лаануудыг томруулж, товч дарж <strong>үлээн унтраах</strong> эсвэл дахин асаагаарай.</p>
+
+            <div class="card-box">
+                <div class="grid-2">
+                    <div>
+                        <label>Лааны хэмжээ (px):</label>
+                        <input type="range" id="candle-scale-range" min="180" max="320" value="220" oninput="renderCandles()">
+                    </div>
+                    <div>
+                        <label>Лааны хүсэл / нэр:</label>
+                        <input type="text" id="candle-wish-input" placeholder="Лаан дээр бичих хүсэл...">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="addCandle()">Лаа асаах + Feed-д оруулах 🕯️</button>
+            </div>
+
+            <div class="candle-stage-grid" id="candles-list"></div>
+        </div>
+    </section>
+
+    <!-- 9. UNIVERSE - ГАРАГ БҮР ДЭЭР ОЧИХ -->
+    <section id="universe" class="page-section">
+        <div class="panel">
+            <h2>🪐 Planet Explorer — Гараг Бүр Дээр Очих</h2>
+            <p class="sub">Хүссэн гараг дээрээ дарж бууж, тэр гарагийн тэмдэглэл/мөрөөдлийг өөрчилж хадгалаарай.</p>
+
+            <div class="planet-explorer-grid" id="planets-grid"></div>
+
+            <div class="card-box" id="planet-landing-box">
+                <h3 id="landed-planet-title">🪐 Одоогийн гараг: Nebula Prime</h3>
+                <p id="landed-planet-desc" class="sub" style="margin:6px 0 12px;"></p>
+                <label>Энэ гараг дээр үлдээх тэмдэглэл / зорилго:</label>
+                <textarea id="planet-note-input" placeholder="Энэ гараг дээр юу бүтээж байна вэ?"></textarea>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn-primary" onclick="savePlanetNote()">Гараг дээр хадгалах</button>
+                    <button class="btn-ghost" onclick="sharePlanetToFeed()">🌐 Feed-д хуваалцах</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. WHISPERS - ЭМОЖИ НЭМЭХ -->
+    <section id="whisper" class="page-section">
+        <div class="panel">
+            <h2>💬 Whispers + Emoji Picker</h2>
+            <p class="sub">Доорх эможинуудаас дарж нэмээд нэргүй шивнээ үлдээгээрэй.</p>
+
+            <div class="card-box">
+                <div class="chip-row" id="whisper-emoji-bar"></div>
+                <textarea id="whisper-text-input" placeholder="Шивнээгээ энд бич..."></textarea>
+                <button class="btn-primary" onclick="postWhisperItem()">Шивнээ илгээх</button>
+            </div>
+
+            <div id="whispers-list" class="list-stack"></div>
+        </div>
+    </section>
+
+    <!-- 11. WORLD - ANIME, K-DRAMA ГЭХ МЭТ ХҮССЭНЭЭ НЭМЭХ -->
+    <section id="world" class="page-section">
+        <div class="panel">
+            <h2>🌍 World Customizer — Anime, K-Drama & Favorites</h2>
+            <p class="sub">Дэвсгэр сэдэв сонгох ба <strong>Anime, K-Drama</strong> гэх мэт дуртай зүйлсээ нэмж жагсаалтаа тэлээрэй.</p>
+
+            <div class="grid-2">
+                <div class="card-box">
+                    <h3>🎨 Дэвсгэрийн өнгө</h3>
+                    <div class="chip-row" style="margin-top:10px;">
+                        <button class="chip" onclick="applyTheme('theme-midnight')">Midnight</button>
+                        <button class="chip" onclick="applyTheme('theme-zodiac')">Zodiac</button>
+                        <button class="chip" onclick="applyTheme('theme-ocean')">Ocean</button>
+                        <button class="chip" onclick="applyTheme('theme-dawn')">Dawn</button>
+                        <button class="chip" onclick="applyTheme('theme-aurora')">Aurora</button>
+                        <button class="chip" onclick="applyTheme('theme-bloodmoon')">Bloodmoon</button>
+                    </div>
+                </div>
+
+                <div class="card-box">
+                    <h3>🎬 Anime / K-Drama / Өөрийн сонголт нэмэх</h3>
+                    <div class="grid-2" style="gap:10px;">
+                        <select id="world-fav-cat" style="margin-bottom:0;">
+                            <option value="Anime">🍥 Anime</option>
+                            <option value="K-Drama">🇰🇷 K-Drama</option>
+                            <option value="Game">🎮 Game</option>
+                            <option value="Book">📚 Book</option>
+                        </select>
+                        <input type="text" id="world-fav-title" placeholder="Нэр (жишээ нь: Nana, Goblin)" style="margin-bottom:0;">
+                    </div>
+                    <button class="btn-primary" style="margin-top:12px;" onclick="addWorldFav()">Ертөнцөд нэмэх</button>
+                </div>
+            </div>
+
+            <div id="world-fav-list" class="grid-3" style="margin-top:20px;"></div>
+        </div>
+    </section>
+
+    <!-- 12. PROFILE / ХҮН БҮРИЙН ХАЯГ -->
+    <section id="profile" class="page-section">
+        <div class="panel">
+            <h2>👤 Миний Хаяг & Профайл</h2>
+            <p class="sub">Хэрэглэгчийн нэр, хаяг (@handle), орд болон танилцуулгаа хадгалснаар Social Feed болон Номын сан дээр харагдана.</p>
+
+            <div class="card-box" style="margin-top:14px;">
+                <div class="grid-2">
+                    <div>
+                        <label>Нэр:</label>
+                        <input type="text" id="prof-name-in" placeholder="Жишээ нь: Нандин">
+                    </div>
+                    <div>
+                        <label>Хаяг (@username):</label>
+                        <input type="text" id="prof-handle-in" placeholder="Жишээ нь: @nandin_studio">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <label>Avatar зураг сонгох:</label>
+                        <input type="file" id="prof-ava-file" accept="image/*" onchange="uploadProfileAvatar(event)">
+                    </div>
+                    <div>
+                        <label>Bio:</label>
+                        <input type="text" id="prof-bio-in" placeholder="Товч танилцуулга...">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="saveUserProfile()">Профайл хадгалах</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const ORACLE_CARDS = [
+            { name: "🌙 The Moon Witch", omen: "Нууцлаг зөн совин таныг зөв замд хөтөлнө. Яаралгүй ажигла." },
+            { name: "🔮 Crystal Seer", omen: "Тодорхой болоогүй асуултын хариу тун удахгүй илэрнэ." },
+            { name: "🔥 Ember Oracle", omen: "Зоригтой алхам хийх цаг. Дотоод галаа бүү унтраа." },
+            { name: "✨ Starlight Weaver", omen: "Шинэ холбоо, шинэ санаа таны ертөнцийг өргөжүүлнэ." },
+            { name: "🗝️ Velvet Key", omen: "Хуучин хаалга хаагдаж, шинэ боломжийн түлхүүр гарна." },
+            { name: "🌊 Tide Whisperer", omen: "Сэтгэл хөдлөлөө тайван урсгаж, өөртөө цаг гарга." }
+        ];
+
+        const ZODIAC_SIGNS = [
+            { sign: "♈ Хонь", el: "Гал 🔥", love: "Илэн далангүй байдал харилцааг ойртуулна.", work: "Шинэ эхлэл ба зоригтой шийдвэр." },
+            { sign: "♉ Үхэр", el: "Шороо 🌿", love: "Тогтвортой халамж, итгэлцэл чухал.", work: "Тууштай хөдөлмөр үр дүнгээ өгнө." },
+            { sign: "♊ Ихэр", el: "Агаар 🌬️", love: "Яриа, ойлголцол шинэ эрч хүч авчирна.", work: "Мэдээлэл, бичих, харилцаанд сайн." },
+            { sign: "♋ Мэлхий", el: "Ус 🌊", love: "Гүн мэдрэмж, дотно уур амьсгал.", work: "Зөн совингоо сонсож төвлөр." },
+            { sign: "♌ Арслан", el: "Гал ☀️", love: "Хүндлэл, халуун дулаан анхаарал.", work: "Манлайлал ба бүтээлч илэрхийлэл." },
+            { sign: "♍ Охин", el: "Шороо 🌾", love: "Жижиг анхаарал хамгийн үнэтэй.", work: "Нарийн төлөвлөлт, эмх цэгц." },
+            { sign: "♎ Жинлүүр", el: "Агаар ⚖️", love: "Тэнцвэр ба эв зохицол.", work: "Хамтын ажиллагаа, гоо зүй." },
+            { sign: "♏ Хилэнц", el: "Ус 🦂", love: "Чин үнэнч, гүн холбоо.", work: "Гүн төвлөрөл ба өөрчлөлт." },
+            { sign: "♐ Нум", el: "Гал 🏹", love: "Чөлөөт сэтгэлгээ, хамтдаа суралцах.", work: "Алсын хараа, шинэ туршлага." },
+            { sign: "♑ Матар", el: "Шороо ⛰️", love: "Хариуцлагатай, бат бөх хандлага.", work: "Стратеги, урт хугацааны зорилго." },
+            { sign: "♒ Бумба", el: "Агаар ⚡", love: "Оюун санааны ойлголцол, нөхөрлөл.", work: "Шинэлэг санаа, эрх чөлөө." },
+            { sign: "♓ Загас", el: "Ус ♓", love: "Зөөлөн сэтгэл, нинжин уярал.", work: "Уран сэтгэмж, бүтээлч байдал." }
+        ];
+
+        const ALL_16_MBTI = [
+            ["INTJ", "Стратегич Архитектор"], ["INTP", "Судлаач Сэтгэгч"], ["ENTJ", "Манлайлагч Командлагч"], ["ENTP", "Санаачлагч Мэтгэлцэгч"],
+            ["INFJ", "Зөнч Зөвлөгч"], ["INFP", "Мөрөөдөгч Идэвхтэн"], ["ENFJ", "Урамшуулагч Ментор"], ["ENFP", "Эрч Хүчтэй Хөтөч"],
+            ["ISTJ", "Нягтлан Хариуцагч"], ["ISFJ", "Хамгаалагч Асрагч"], ["ESTJ", "Зохион Байгуулагч"], ["ESFJ", "Холбогч Туслагч"],
+            ["ISTP", "Уран Гарч Шинжээч"], ["ISFP", "Уран Бүтээлч Мэдрэмжтэн"], ["ESTP", "Шуурхай Хэрэгжүүлэгч"], ["ESFP", "Гэрэлтэгч Бүтээгч"]
+        ];
+
+        const DEFAULT_ARTISTS = [
+            "The Weeknd - After Hours",
+            "Cigarettes After Sex - Apocalypse",
+            "Billie Eilish - everything i wanted",
+            "Lil Peep - Star Shopping",
+            "Juice WRLD - Lucid Dreams",
+            "BLACKPINK - Pink Venom",
+            "NewJeans - Ditto",
+            "Stray Kids - Maniac",
+            "aespa - Supernova",
+            "BTS - Spring Day"
+        ];
+
+        const DEFAULT_PLANETS = [
+            { id: "nebula", name: "Nebula Prime", orb: "🪐", desc: "Нил ягаан мананцар дундах анхны гараг.", note: "Энд шинэ санаанууд эхэлдэг." },
+            { id: "velvet", name: "Velvet Moon", orb: "🌕", desc: "Шөнийн нам гүм сарны тойрог.", note: "Тайван бодлын орон зай." },
+            { id: "ember", name: "Ember Core", orb: "🔥", desc: "Эрч хүч ба зоригийн гараг.", note: "Зорилгоо биелүүлэх гал." },
+            { id: "crystal", name: "Crystal Echo", orb: "🔮", desc: "Зөн совин ба дурсамжийн гараг.", note: "Чухал мөчүүд энд хадгалагдана." }
+        ];
+
+        let activeBookId = null;
+        let currentBookPageIdx = 0;
+        let activePlanetId = "nebula";
+        let currentPostFilter = "ALL";
+        let currentProfileAvatar = "https://api.dicebear.com/9.x/adventurer/svg?seed=AfterlightPro";
+
+        function getCurrentUser() {
+            return JSON.parse(localStorage.getItem("proUser") || "null") || {
+                name: "Нандин",
+                handle: "@nandin_studio",
+                bio: "Building my own digital universe.",
+                avatar: currentProfileAvatar
+            };
+        }
+
+        function showSection(id) {
+            document.querySelectorAll(".page-section").forEach(s => s.classList.remove("active"));
+            document.querySelectorAll(".nav-links button").forEach(b => b.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+            if(document.getElementById("btn-" + id)) document.getElementById("btn-" + id).classList.add("active");
+            if(id === "social") { renderSocialFeed(); renderProfilesDirectory(); }
+            if(id === "books") { renderBookSelect(); renderBooksShelf(); renderBookReader(); }
+        }
+
+        function pushToFeed(category, text, authorOverride) {
+            const u = getCurrentUser();
+            const posts = JSON.parse(localStorage.getItem("proSocialPosts") || "[]");
+            posts.unshift({
+                id: Date.now() + Math.random(),
+                category,
+                author: authorOverride || u.name,
+                handle: u.handle,
+                avatar: u.avatar,
+                text,
+                likesByUser: 0,
+                totalLikes: 0,
+                reposts: 0,
+                replies: [],
+                time: new Date().toLocaleString()
+            });
+            localStorage.setItem("proSocialPosts", JSON.stringify(posts));
+        }
+
+        /* SOCIAL FEED + LIKE LIMIT + REPOST */
+        function getLikeCap() { return Number(localStorage.getItem("proLikeCap") || "3"); }
+        function updateLikeCap(val) {
+            localStorage.setItem("proLikeCap", String(val));
+            renderSocialFeed();
+        }
+        function createSocialPost() {
+            const cat = document.getElementById("post-category").value;
+            const txt = document.getElementById("post-content").value.trim();
+            if(!txt) return alert("Постын агуулга бичнэ үү!");
+            pushToFeed(cat, txt);
+            document.getElementById("post-content").value = "";
+            renderSocialFeed();
+        }
+        function filterPosts(cat, el) {
+            currentPostFilter = cat;
+            document.querySelectorAll("#social .chip").forEach(c => c.classList.remove("active"));
+            if(el) el.classList.add("active");
+            renderSocialFeed();
+        }
+        function likePostLimited(id) {
+            const cap = getLikeCap();
+            const posts = JSON.parse(localStorage.getItem("proSocialPosts") || "[]");
+            const p = posts.find(x => x.id === id);
+            if(!p) return;
+            const mine = p.likesByUser || 0;
+            if(mine >= cap) return alert(`Та энэ постод дээд тал нь ${cap} Like өгөх хязгаарт хүрсэн байна!`);
+            p.likesByUser = mine + 1;
+            p.totalLikes = (p.totalLikes || 0) + 1;
+            localStorage.setItem("proSocialPosts", JSON.stringify(posts));
+            renderSocialFeed();
+        }
+        function repostItem(id) {
+            const posts = JSON.parse(localStorage.getItem("proSocialPosts") || "[]");
+            const p = posts.find(x => x.id === id);
+            if(!p) return;
+            p.reposts = (p.reposts || 0) + 1;
+            const u = getCurrentUser();
+            posts.unshift({
+                id: Date.now() + Math.random(),
+                category: "🔁 Repost • " + p.category,
+                author: u.name,
+                handle: u.handle,
+                avatar: u.avatar,
+                text: `[Repost @${p.author}]: ${p.text}`,
+                likesByUser: 0,
+                totalLikes: 0,
+                reposts: 0,
+                replies: [],
+                time: new Date().toLocaleString()
+            });
+            localStorage.setItem("proSocialPosts", JSON.stringify(posts));
+            renderSocialFeed();
+        }
+        function addPostReply(id) {
+            const inp = document.getElementById("rep-" + id);
+            if(!inp || !inp.value.trim()) return;
+            const u = getCurrentUser();
+            const posts = JSON.parse(localStorage.getItem("proSocialPosts") || "[]");
+            const p = posts.find(x => x.id === id);
+            if(p) {
+                p.replies.push(`${u.name}: ${inp.value.trim()}`);
+                localStorage.setItem("proSocialPosts", JSON.stringify(posts));
+                renderSocialFeed();
+            }
+        }
+        function renderSocialFeed() {
+            let posts = JSON.parse(localStorage.getItem("proSocialPosts"));
+            if(!posts) {
+                posts = [{
+                    id: 1, category: "💭 Бодол", author: "Нандин", handle: "@nandin_studio",
+                    avatar: currentProfileAvatar,
+                    text: "Шинэ Social Studio ажиллаж эхэллээ. Энд ном, гараг, лаа, зөгнөл бүгд холбогдоно.",
+                    likesByUser: 1, totalLikes: 4, reposts: 1, replies: ["Аялагч: Маш гоё болжээ ✨"],
+                    time: new Date().toLocaleString()
+                }];
+                localStorage.setItem("proSocialPosts", JSON.stringify(posts));
+            }
+            const cap = getLikeCap();
+            const filtered = currentPostFilter === "ALL" ? posts : posts.filter(p => p.category.includes(currentPostFilter));
+            document.getElementById("social-feed-list").innerHTML = filtered.map(p => `
+                <div class="post-item">
+                    <div class="post-top">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="${p.avatar || currentProfileAvatar}" class="mini-avatar" style="width:34px; height:34px;">
+                            <div><strong>${p.author}</strong> <span class="sub" style="font-size:0.82rem;">${p.handle || ""} • ${p.time}</span></div>
+                        </div>
+                        <span class="tag-pill">${p.category}</span>
+                    </div>
+                    <p style="font-size:1.02rem; line-height:1.6; margin:10px 0 14px;">${p.text}</p>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <button class="btn-ghost" onclick="likePostLimited(${p.id})">💜 Like (${p.totalLikes || 0}) • Таных ${p.likesByUser || 0}/${cap}</button>
+                        <button class="btn-ghost" onclick="repostItem(${p.id})">🔁 Repost (${p.reposts || 0})</button>
+                    </div>
+                    <div class="list-stack" style="margin-top:10px;">
+                        ${(p.replies || []).map(r => `<div class="row-item" style="padding:8px 12px; font-size:0.9rem;">↳ ${r}</div>`).join("")}
+                    </div>
+                    <div style="display:flex; gap:8px; margin-top:10px;">
+                        <input type="text" id="rep-${p.id}" placeholder="Хариу бичих..." style="margin-bottom:0;">
+                        <button class="btn-ghost" onclick="addPostReply(${p.id})">Илгээх</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function renderProfilesDirectory() {
+            const u = getCurrentUser();
+            const books = JSON.parse(localStorage.getItem("proPhotoBooks") || "[]");
+            const directory = [
+                { name: u.name, handle: u.handle, bio: u.bio, avatar: u.avatar },
+                { name: "Luna Seer", handle: "@luna_oracle", bio: "Tarot reader & night dreamer.", avatar: "https://api.dicebear.com/9.x/adventurer/svg?seed=Luna" },
+                { name: "Orbit Traveler", handle: "@orbit_way", bio: "Exploring distant planets & books.", avatar: "https://api.dicebear.com/9.x/adventurer/svg?seed=Orbit" }
+            ];
+            document.getElementById("profiles-directory").innerHTML = directory.map(d => {
+                const userBooksCount = books.filter(b => b.author === d.name).length;
+                return `
+                    <div class="row-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="${d.avatar}" class="mini-avatar" style="width:32px; height:32px;">
+                            <div><strong>${d.name}</strong> <span class="sub" style="font-size:0.82rem;">${d.handle}</span><div class="sub" style="font-size:0.84rem;">${d.bio}</div></div>
+                        </div>
+                        <button class="btn-ghost" onclick="showSection('books')">📖 Ном (${userBooksCount})</button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        /* ORACLE / TAROT / ZODIAC */
+        let drawnOracleList = [];
+        function drawOracleCards(count) {
+            const shuffled = [...ORACLE_CARDS].sort(() => Math.random() - 0.5);
+            drawnOracleList = shuffled.slice(0, count);
+            document.getElementById("oracle-prophecy-title").innerText = `🕯️ Шулам / Oracle ${count} Картын Зөгнөл`;
+            document.getElementById("oracle-prophecy-text").innerText = drawnOracleList.map(c => `${c.name}: ${c.omen}`).join(" | ");
+            renderOracleDeck();
+        }
+        function renderOracleDeck() {
+            const deck = drawnOracleList.length ? drawnOracleList : ORACLE_CARDS;
+            document.getElementById("oracle-deck-container").innerHTML = deck.map((c, idx) => `
+                <div class="oracle-tarot-card revealed" onclick="selectSingleOracle(${idx})">
+                    <div class="tag-pill">🔮 ORACLE #${idx + 1}</div>
+                    <div>
+                        <h4 style="font-size:1.18rem; color:#fde047; margin-bottom:8px;">${c.name}</h4>
+                        <p style="font-size:0.92rem; line-height:1.5; color:#f8fafc;">${c.omen}</p>
+                    </div>
+                    <span class="sub" style="font-size:0.78rem;">Дарж гол зөгнөл болгох</span>
+                </div>
+            `).join("");
+        }
+        function selectSingleOracle(idx) {
+            const deck = drawnOracleList.length ? drawnOracleList : ORACLE_CARDS;
+            const c = deck[idx];
+            document.getElementById("oracle-prophecy-title").innerText = `🕯️ ${c.name}`;
+            document.getElementById("oracle-prophecy-text").innerText = c.omen;
+        }
+        function shareOracleToFeed() {
+            const txt = document.getElementById("oracle-prophecy-text").innerText;
+            pushToFeed("🔮 Tarot & Zodiac", txt);
+            showSection("social");
+        }
+        function initZodiac() {
+            const sel = document.getElementById("zodiac-selector");
+            sel.innerHTML = ZODIAC_SIGNS.map((z, i) => `<option value="${i}">${z.sign} (${z.el})</option>`).join("");
+            document.getElementById("zodiac-all-list").innerHTML = ZODIAC_SIGNS.map((z, i) => `
+                <div class="row-item" style="cursor:pointer;" onclick="document.getElementById('zodiac-selector').value=${i}; renderSelectedZodiac();">
+                    <strong>${z.sign}</strong> • <span style="color:#f5d0fe;">${z.el}</span>
+                    <div class="sub" style="font-size:0.86rem; margin-top:4px;">${z.love} ${z.work}</div>
+                </div>
+            `).join("");
+            renderSelectedZodiac();
+        }
+        function renderSelectedZodiac() {
+            const z = ZODIAC_SIGNS[Number(document.getElementById("zodiac-selector").value || 0)];
+            document.getElementById("zodiac-detail-box").innerHTML = `
+                <div class="card-box" style="margin-top:8px;">
+                    <h4 style="font-size:1.25rem; color:#fde047;">${z.sign} — ${z.el}</h4>
+                    <p style="margin-top:10px; line-height:1.55;">💖 Хайр: ${z.love}</p>
+                    <p style="margin-top:8px; line-height:1.55;">🚀 Зорилго: ${z.work}</p>
+                </div>
+            `;
+        }
+
+        /* MBTI + ALL 16 + MULTI Q&A */
+        const MBTI_Q = [
+            ["1. Шинэ орчинд та:", "I", "Тайван ажиглаж боддог", "E", "Идэвхтэй ярилцаж нээгддэг"],
+            ["2. Шийдвэр гаргахдаа:", "N", "Ирээдүй ба санаанд тулгуурладаг", "S", "Бодит баримт, туршлагад тулгуурладаг"],
+            ["3. Ярилцлагад юу чухал вэ?", "F", "Сэтгэл санаа, уур амьсгал", "T", "Логик, шууд шийдэл"],
+            ["4. Төлөвлөгөөнд та:", "P", "Уян хатан, чөлөөт урсгалаар", "J", "Цэгцтэй хуваарьтай"],
+            ["5. Шөнийн цагаар:", "N", "Мөрөөдөл, шинэ ертөнц боддог", "S", "Өдрийн ажлаа цэгцэлдэг"],
+            ["6. Сэтгэл хөдлөлөө:", "I", "Дотооддоо эргэцүүлдэг", "E", "Шууд хуваалцдаг"],
+            ["7. Асуудал шийдэхэд:", "F", "Хүний мэдрэмжийг эхэнд тавьдаг", "T", "Шалтгаан үр дагаврыг хардаг"],
+            ["8. Ажлын явцад:", "P", "Онгод ормогцоо эрчимтэй", "J", "Алхам алхмаар тогтмол"]
+        ];
+        function initMbtiSection() {
+            document.getElementById("mbti-questions-box").innerHTML = MBTI_Q.map((item, idx) => `
+                <div class="row-item" style="margin-bottom:10px;">
+                    <strong style="display:block; margin-bottom:6px;">${item[0]}</strong>
+                    <select id="mq-${idx}" style="margin-bottom:0;">
+                        <option value="${item[1]}">${item[2]} (${item[1]})</option>
+                        <option value="${item[3]}">${item[4]} (${item[3]})</option>
+                    </select>
+                </div>
+            `).join("");
+            document.getElementById("all-16-mbti-grid").innerHTML = ALL_16_MBTI.map(([code, title]) => `
+                <div class="card-box">
+                    <strong style="font-size:1.1rem; color:#fde047;">${code}</strong>
+                    <div class="sub" style="font-size:0.88rem; margin-top:4px;">${title}</div>
+                </div>
+            `).join("");
+        }
+        function evaluateMbtiAndAnswers() {
+            const c = { I:0, E:0, N:0, S:0, F:0, T:0, P:0, J:0 };
+            for(let i = 0; i < MBTI_Q.length; i++) c[document.getElementById("mq-" + i).value]++;
+            const code = (c.I>=c.E?"I":"E") + (c.N>=c.S?"N":"S") + (c.F>=c.T?"F":"T") + (c.P>=c.J?"P":"J");
+            const found = ALL_16_MBTI.find(x => x[0] === code) || [code, "Explorer"];
+            const topic = document.getElementById("qa-topic").value;
+            const a1 = document.getElementById("qa-ans-1").value.trim();
+            const a2 = document.getElementById("qa-ans-2").value.trim();
+            document.getElementById("mbti-result-summary").innerHTML = `
+                <strong style="color:#fde047; font-size:1.15rem;">${found[0]} — ${found[1]}</strong> (${topic})<br>
+                ${a1 ? `<p style="margin-top:8px;">Хариулт 1: ${a1}</p>` : ""}
+                ${a2 ? `<p style="margin-top:6px;">Хариулт 2: ${a2}</p>` : ""}
+            `;
+            pushToFeed("🧠 MBTI & Q&A", `MBTI: ${found[0]} (${found[1]}) | Сэдэв: ${topic}${a1 ? " — " + a1 : ""}`);
+        }
+
+        /* PHOTO BOOKS (НОМ ШИГ, НЭРТЭЙ, ОЛОН ХУУДАСТАЙ, ТҮГЖИГДДЭГ) */
+        function createPhotoBook() {
+            const title = document.getElementById("book-title-input").value.trim();
+            if(!title) return alert("Номын нэр оруулна уу!");
+            const u = getCurrentUser();
+            const author = document.getElementById("book-author-input").value.trim() || u.name;
+            const pin = document.getElementById("book-lock-input").value.trim();
+            const books = JSON.parse(localStorage.getItem("proPhotoBooks") || "[]");
+            const newBook = {
+                id: Date.now(),
+                title,
+                author,
+                pin,
+                unlocked: !pin,
+                pages: []
+            };
+            books.unshift(newBook);
+            localStorage.setItem("proPhotoBooks", JSON.stringify(books));
+            activeBookId = newBook.id;
+            currentBookPageIdx = 0;
+            document.getElementById("book-title-input").value = "";
+            document.getElementById("book-lock-input").value = "";
+            pushToFeed("📖 Ном", `${author} шинэ ном бүтээлээ: "${title}" (${pin ? "🔒 Түгжээтэй" : "🔓 Нээлттэй"})`, author);
+            renderBookSelect();
+            renderBooksShelf();
+            renderBookReader();
+        }
+        function addPageToBook() {
+            const bookId = Number(document.getElementById("book-target-select").value);
+            const fileInput = document.getElementById("book-page-file");
+            const note = document.getElementById("book-page-note").value.trim();
+            if(!bookId) return alert("Эхлээд ном сонгоно уу!");
+            if(!fileInput.files[0] && !note) return alert("Зураг эсвэл хуудасны текст оруулна уу!");
+            const savePage = (imgData) => {
+                const books = JSON.parse(localStorage.getItem("proPhotoBooks") || "[]");
+                const bk = books.find(b => b.id === bookId);
+                if(!bk) return;
+                bk.pages.push({ img: imgData || "", note: note || "Хуудас #" + (bk.pages.length + 1) });
+                localStorage.setItem("proPhotoBooks", JSON.stringify(books));
+                activeBookId = bk.id;
+                currentBookPageIdx = bk.pages.length - 1;
+                document.getElementById("book-page-note").value = "";
+                fileInput.value = "";
+                renderBooksShelf();
+                renderBookReader();
+            };
+            if(fileInput.files[0]) {
+                const r = new FileReader();
+                r.onload = e => savePage(e.target.result);
+                r.readAsDataURL(fileInput.files[0]);
+            } else savePage("");
+        }
+        function renderBookSelect() {
+            const books = JSON.parse(localStorage.getItem("proPhotoBooks") || "[]");
+            const sel = document.getElementById("book-target-select");
+            sel.innerHTML = books.length
+                ? books.map(b => `<option value="${b.id}">${b.title} (${b.pages.length} хуудас)</option>`).join("")
+                : `<option value="">Эхлээд ном үүсгэнэ үү</option>`;
+        }
+        function openBookReader(id) {
+            const books = JSON.parse(localStorage.getItem("proPhotoBooks") || "[]");
+            const bk = books.find(b => b.id === id);
+            if(!bk) return;
+            if(bk.pin && !bk.unlocked) {
+                const entered = prompt(`🔒 "${bk.title}" ном түгжээтэй байна. Нууц кодыг оруулна уу:`);
+                if(entered !== bk.pin) return alert("Нууц код буруу байна!");
+                bk.unlocked = true;
+                localStorage.setItem("proPhotoBooks", JSON.stringify(books));
+            }
+            activeBookId = id;
+            currentBookPageIdx = 0;
+            renderBooksShelf();
+            renderBookReader();
+        }
+        function turnBookPage(delta) {
+            const books = JSON.parse(localStorage.getItem("proPhotoBooks") || "[]");
+            const bk = books.find(b => b.id === activeBookId);
+            if(!bk || !bk.pages.length) return;
+            currentBookPageIdx = Math.max(0, Math.min(bk.pages.length - 1, currentBookPageIdx + delta));
+            renderBookReader();
+        }
+        function renderBooksShelf() {
+            const books = JSON.parse(localStorage.getItem("proPhotoBooks") || "[]");
+            if(!activeBookId && books.length) activeBookId = books[0].id;
+            document.getElementById("books-shelf-list").innerHTML = books.length ? books.map(b => `
+                <div class="photo-book-card">
+                    <span class="tag-pill">${b.pin ? "🔒 Түгжээтэй ном" : "📖 Нээлттэй ном"}</span>
+                    <h4 style="font-size:1.2rem; color:#fff; margin-top:10px;">${b.title}</h4>
+                    <p class="sub" style="font-size:0.86rem; margin-top:4px;">Зохиогч: <strong>${b.author}</strong> • ${b.pages.length} хуудас</p>
+                    <button class="btn-primary" style="margin-top:14px;" onclick="openBookReader(${b.id})">Номыг нээх / Унших</button>
+                </div>
+            `).join("") : `<div class="card-box"><p class="sub">Одоогоор ном алга байна. Дээрээс шинэ ном үүсгээрэй.</p></div>`;
+        }
+        function renderBookReader() {
+            const panel = document.getElementById("book-reader-panel");
+            const books = JSON.parse(localStorage.getItem("proPhotoBooks") || "[]");
+            const bk = books.find(b => b.id === activeBookId);
+            if(!bk) { panel.innerHTML = ""; return; }
+            if(bk.pin && !bk.unlocked) {
+                panel.innerHTML = `<div class="book-page-viewer"><h3>🔒 "${bk.title}" түгжээтэй байна</h3><button class="btn-primary" style="margin-top:10px;" onclick="openBookReader(${bk.id})">Түгжээ тайлах</button></div>`;
+                return;
+            }
+            const pg = bk.pages[currentBookPageIdx];
+            panel.innerHTML = `
+                <div class="book-page-viewer">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div><h3>📖 ${bk.title}</h3><span class="sub">Зохиогч: ${bk.author} • Хуудас ${bk.pages.length ? currentBookPageIdx + 1 : 0} / ${bk.pages.length}</span></div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn-ghost" onclick="turnBookPage(-1)">◀ Өмнөх хуудас</button>
+                            <button class="btn-ghost" onclick="turnBookPage(1)">Дараагийн хуудас ▶</button>
+                        </div>
+                    </div>
+                    ${pg ? `
+                        ${pg.img ? `<img src="${pg.img}" class="book-page-img" alt="Page image">` : ""}
+                        <p style="font-size:1rem; line-height:1.65; margin-top:10px;">${pg.note}</p>
+                    ` : `<p class="sub" style="margin-top:14px;">Энэ номонд хараахан хуудас нэмэгдээгүй байна.</p>`}
+                </div>
+            `;
+        }
+
+        /* BIG JAR */
+        function addGiantJarStar() {
+            const txt = document.getElementById("jar-wish-text").value.trim();
+            if(!txt) return alert("Талархлын үгээ бичнэ үү!");
+            const list = JSON.parse(localStorage.getItem("proJarStars") || "[]");
+            list.unshift({ id: Date.now(), text: txt, date: new Date().toLocaleDateString() });
+            localStorage.setItem("proJarStars", JSON.stringify(list));
+            document.getElementById("jar-wish-text").value = "";
+            renderGiantJar();
+        }
+        function renderGiantJar() {
+            const list = JSON.parse(localStorage.getItem("proJarStars") || "[]");
+            const sizePx = Number(document.getElementById("jar-star-size").value || 32);
+            const jar = document.getElementById("giant-jar-box");
+            jar.innerHTML = `<div class="giant-jar-lid"></div>`;
+            list.slice(0, 18).forEach((item, i) => {
+                const st = document.createElement("div");
+                st.className = "big-jar-star";
+                st.innerText = "⭐";
+                st.style.fontSize = sizePx + "px";
+                st.style.left = (12 + ((i * 23) % 68)) + "%";
+                st.style.bottom = (10 + ((i * 19) % 62)) + "%";
+                jar.appendChild(st);
+            });
+            document.getElementById("jar-stats-line").innerText = `Саванд ${list.length} том од гэрэлтэж байна • Хэмжээ: ${sizePx}px`;
+            document.getElementById("jar-entries-list").innerHTML = list.map(x => `<div class="row-item">⭐ <strong>${x.date}:</strong> ${x.text}</div>`).join("");
+        }
+
+        /* ENVELOPES */
+        function createEnvelopeLetter() {
+            const to = document.getElementById("env-to").value.trim() || "Хэн нэгэнд";
+            const stamp = document.getElementById("env-stamp").value;
+            const body = document.getElementById("env-body").value.trim();
+            if(!body) return alert("Захидлаа бичнэ үү!");
+            const list = JSON.parse(localStorage.getItem("proEnvelopes") || "[]");
+            list.unshift({ id: Date.now(), to, stamp, body, date: new Date().toLocaleDateString() });
+            localStorage.setItem("proEnvelopes", JSON.stringify(list));
+            document.getElementById("env-body").value = "";
+            renderEnvelopes();
+        }
+        function renderEnvelopes() {
+            const list = JSON.parse(localStorage.getItem("proEnvelopes") || "[]");
+            document.getElementById("envelopes-display").innerHTML = list.map(e => `
+                <div class="real-envelope">
+                    <span class="stamp-badge">${e.stamp}</span>
+                    <div style="font-size:0.85rem; color:#6b21a8; font-weight:700;">Хэнд: ${e.to} • ${e.date}</div>
+                    <p style="margin-top:12px; font-size:1.02rem; line-height:1.6; white-space:pre-line;">${e.body}</p>
+                </div>
+            `).join("");
+        }
+
+        /* MOOD + ARTISTS + K-POP + SPOTIFY */
+        let selectedTrackTitle = DEFAULT_ARTISTS[0];
+        function getArtistList() {
+            return JSON.parse(localStorage.getItem("proArtists") || "null") || DEFAULT_ARTISTS;
+        }
+        function renderArtistChips() {
+            const list = getArtistList();
+            document.getElementById("artist-chips").innerHTML = list.map(a => `
+                <button class="chip ${a === selectedTrackTitle ? "active" : ""}" onclick="pickArtist('${a.replace(/'/g, "\\'")}')">${a}</button>
+            `).join("");
+        }
+        function pickArtist(name) {
+            selectedTrackTitle = name;
+            renderArtistChips();
+            const logs = JSON.parse(localStorage.getItem("proMoodLogs") || "[]");
+            logs.unshift({ title: name, time: new Date().toLocaleString() });
+            localStorage.setItem("proMoodLogs", JSON.stringify(logs.slice(0, 12)));
+            renderMoodLogs();
+        }
+        function addCustomArtist() {
+            const val = document.getElementById("custom-artist-input").value.trim();
+            if(!val) return;
+            const list = getArtistList();
+            list.unshift(val);
+            localStorage.setItem("proArtists", JSON.stringify(list));
+            selectedTrackTitle = val;
+            document.getElementById("custom-artist-input").value = "";
+            renderArtistChips();
+        }
+        function connectSpotify() {
+            const raw = document.getElementById("spotify-url-input").value.trim();
+            if(!raw) return alert("Spotify линк оруулна уу!");
+            localStorage.setItem("proSpotifyUrl", raw);
+            renderSpotifyBox(raw);
+        }
+        function renderSpotifyBox(rawUrl) {
+            const url = rawUrl || localStorage.getItem("proSpotifyUrl") || "";
+            const box = document.getElementById("spotify-embed-box");
+            if(!url) { box.innerHTML = ""; return; }
+            const embedUrl = url.includes("open.spotify.com/") && !url.includes("/embed/")
+                ? url.replace("open.spotify.com/", "open.spotify.com/embed/")
+                : url;
+            box.innerHTML = `
+                <iframe style="border-radius:12px" src="${embedUrl}" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+                <div style="margin-top:8px;"><a href="${url}" target="_blank" style="color:#86efac; font-size:0.9rem;">Spotify дээр нээх ↗</a></div>
+            `;
+        }
+        function shareMusicToFeed() {
+            const sp = localStorage.getItem("proSpotifyUrl") || "";
+            pushToFeed("🎵 Хөгжим", `Сонсож буй дуу/artist: ${selectedTrackTitle}${sp ? " | Spotify: " + sp : ""}`);
+            showSection("social");
+        }
+        function renderMoodLogs() {
+            const logs = JSON.parse(localStorage.getItem("proMoodLogs") || "[]");
+            document.getElementById("mood-log-list").innerHTML = logs.map(l => `
+                <div class="row-item">🎧 <strong>${l.title}</strong> <span class="sub" style="font-size:0.8rem;">(${l.time})</span></div>
+            `).join("");
+        }
+
+        /* CANDLES - ТОМРУУЛАХ & ҮЛЭЭХ */
+        function addCandle() {
+            const wish = document.getElementById("candle-wish-input").value.trim() || "Гэрэл ба амар амгалан";
+            const list = JSON.parse(localStorage.getItem("proCandles") || "[]");
+            list.unshift({ id: Date.now(), wish, blown: false });
+            localStorage.setItem("proCandles", JSON.stringify(list));
+            document.getElementById("candle-wish-input").value = "";
+            pushToFeed("🕯️ Лаа", `Лаа асаалаа: "${wish}"`);
+            renderCandles();
+        }
+        function blowOrRelightCandle(id) {
+            const list = JSON.parse(localStorage.getItem("proCandles") || "[]");
+            const c = list.find(x => x.id === id);
+            if(c) { c.blown = !c.blown; localStorage.setItem("proCandles", JSON.stringify(list)); renderCandles(); }
+        }
+        function renderCandles() {
+            const scalePx = Number(document.getElementById("candle-scale-range").value || 220);
+            const list = JSON.parse(localStorage.getItem("proCandles") || "[]");
+            document.getElementById("candles-list").innerHTML = list.map(c => `
+                <div class="big-candle-card" style="min-height:${scalePx}px;">
+                    <div class="big-flame ${c.blown ? "blown-out" : ""}"></div>
+                    <div class="big-candle-stick"></div>
+                    <p style="font-style:italic; margin-bottom:12px;">"${c.wish}"</p>
+                    <button class="btn-ghost" onclick="blowOrRelightCandle(${c.id})">${c.blown ? "🔥 Дахин асаах" : "💨 Лаа үлээх"}</button>
+                </div>
+            `).join("");
+        }
+
+        /* UNIVERSE - ГАРАГ БҮР ДЭЭР ОЧИХ */
+        function getPlanets() {
+            return JSON.parse(localStorage.getItem("proPlanets") || "null") || DEFAULT_PLANETS;
+        }
+        function renderPlanetsGrid() {
+            const planets = getPlanets();
+            document.getElementById("planets-grid").innerHTML = planets.map(p => `
+                <div class="planet-node ${p.id === activePlanetId ? "active-planet" : ""}" onclick="travelToPlanet('${p.id}')">
+                    <span class="planet-orb">${p.orb}</span>
+                    <strong>${p.name}</strong>
+                    <div class="sub" style="font-size:0.82rem; margin-top:4px;">Дарж буух</div>
+                </div>
+            `).join("");
+            const cur = planets.find(p => p.id === activePlanetId) || planets[0];
+            document.getElementById("landed-planet-title").innerText = `${cur.orb} Одоогийн гараг: ${cur.name}`;
+            document.getElementById("landed-planet-desc").innerText = cur.desc;
+            document.getElementById("planet-note-input").value = cur.note || "";
+        }
+        function travelToPlanet(id) {
+            activePlanetId = id;
+            renderPlanetsGrid();
+        }
+        function savePlanetNote() {
+            const planets = getPlanets();
+            const cur = planets.find(p => p.id === activePlanetId);
+            if(cur) {
+                cur.note = document.getElementById("planet-note-input").value;
+                localStorage.setItem("proPlanets", JSON.stringify(planets));
+                alert(`${cur.name} гараг дээр тэмдэглэл хадгалагдлаа!`);
+            }
+        }
+        function sharePlanetToFeed() {
+            const planets = getPlanets();
+            const cur = planets.find(p => p.id === activePlanetId);
+            if(cur) { pushToFeed("🪐 Гараг", `${cur.orb} ${cur.name} гараг дээр буулаа: ${cur.note || cur.desc}`); showSection("social"); }
+        }
+
+        /* WHISPERS + EMOJI */
+        const EMOJIS = ["✨", "🌙", "💜", "🔥", "🌧️", "🕯️", "🪐", "💌"];
+        function initWhispers() {
+            document.getElementById("whisper-emoji-bar").innerHTML = EMOJIS.map(em => `
+                <button class="chip" onclick="insertWhisperEmoji('${em}')">${em}</button>
+            `).join("");
+            renderWhispersList();
+        }
+        function insertWhisperEmoji(em) {
+            const ta = document.getElementById("whisper-text-input");
+            ta.value += em;
+            ta.focus();
+        }
+        function postWhisperItem() {
+            const txt = document.getElementById("whisper-text-input").value.trim();
+            if(!txt) return;
+            const list = JSON.parse(localStorage.getItem("proWhispers") || "[]");
+            list.unshift({ id: Date.now(), text: txt, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+            localStorage.setItem("proWhispers", JSON.stringify(list));
+            document.getElementById("whisper-text-input").value = "";
+            renderWhispersList();
+        }
+        function renderWhispersList() {
+            const list = JSON.parse(localStorage.getItem("proWhispers") || "[]");
+            document.getElementById("whispers-list").innerHTML = list.map(w => `
+                <div class="row-item"><span class="sub" style="font-size:0.8rem;">Нэргүй • ${w.time}</span><p style="margin-top:4px; font-size:1rem;">${w.text}</p></div>
+            `).join("");
+        }
+
+        /* WORLD - ANIME, K-DRAMA ETC */
+        function applyTheme(t) {
+            document.body.className = t;
+            localStorage.setItem("proTheme", t);
+        }
+        function addWorldFav() {
+            const cat = document.getElementById("world-fav-cat").value;
+            const title = document.getElementById("world-fav-title").value.trim();
+            if(!title) return alert("Нэр оруулна уу!");
+            const list = JSON.parse(localStorage.getItem("proWorldFavs") || "[]");
+            list.unshift({ id: Date.now(), cat, title });
+            localStorage.setItem("proWorldFavs", JSON.stringify(list));
+            document.getElementById("world-fav-title").value = "";
+            renderWorldFavs();
+        }
+        function renderWorldFavs() {
+            let list = JSON.parse(localStorage.getItem("proWorldFavs"));
+            if(!list) {
+                list = [{ id: 1, cat: "Anime", title: "Nana" }, { id: 2, cat: "K-Drama", title: "Goblin" }];
+                localStorage.setItem("proWorldFavs", JSON.stringify(list));
+            }
+            document.getElementById("world-fav-list").innerHTML = list.map(x => `
+                <div class="card-box"><span class="tag-pill">${x.cat}</span><h4 style="margin-top:10px; font-size:1.1rem;">${x.title}</h4></div>
+            `).join("");
+        }
+
+        /* PROFILE */
+        function uploadProfileAvatar(e) {
+            const f = e.target.files[0];
+            if(!f) return;
+            const r = new FileReader();
+            r.onload = evt => { currentProfileAvatar = evt.target.result; };
+            r.readAsDataURL(f);
+        }
+        function saveUserProfile() {
+            const u = {
+                name: document.getElementById("prof-name-in").value.trim() || "Нандин",
+                handle: document.getElementById("prof-handle-in").value.trim() || "@nandin_studio",
+                bio: document.getElementById("prof-bio-in").value.trim() || "Building my own digital universe.",
+                avatar: currentProfileAvatar
+            };
+            localStorage.setItem("proUser", JSON.stringify(u));
+            applyProfileToUI();
+            renderProfilesDirectory();
+            alert("Профайл хадгалагдлаа!");
+        }
+        function applyProfileToUI() {
+            const u = getCurrentUser();
+            currentProfileAvatar = u.avatar;
+            document.getElementById("prof-name-in").value = u.name;
+            document.getElementById("prof-handle-in").value = u.handle;
+            document.getElementById("prof-bio-in").value = u.bio;
+            document.getElementById("nav-user-label").innerText = u.name;
+            const img = document.getElementById("nav-ava");
+            img.src = u.avatar;
+            img.style.display = "inline-block";
+        }
+
+        /* INIT */
+        const savedTheme = localStorage.getItem("proTheme");
+        if(savedTheme) document.body.className = savedTheme;
+        applyProfileToUI();
+        renderSocialFeed();
+        renderProfilesDirectory();
+        renderOracleDeck();
+        initZodiac();
+        initMbtiSection();
+        renderBookSelect();
+        renderBooksShelf();
+        renderBookReader();
+        renderGiantJar();
+        renderEnvelopes();
+        renderArtistChips();
+        renderSpotifyBox();
+        renderMoodLogs();
+        renderCandles();
+        renderPlanetsGrid();
+        initWhispers();
+        renderWorldFavs();
+    </script>
+</body>
+</html>
